@@ -1,24 +1,22 @@
 import { useEffect, useState } from 'react';
-
-const CATEGORIAS = [
-  { value: 'golosinas', label: 'Golosinas' },
-  { value: 'bebidas', label: 'Bebidas' },
-  { value: 'galletitas', label: 'Galletitas' },
-  { value: 'otros', label: 'Otros' }
-];
-
-const ESTADO_INICIAL = {
-  nombre: '',
-  categoria: 'golosinas',
-  precio: '',
-  stock: '0'
-};
+import { Link } from 'react-router-dom';
 
 /**
- * Formulario modal reutilizable para crear y editar productos del inventario.
+ * Formulario modal reutilizable para crear y editar productos.
+ * El selector de categorías se alimenta dinámicamente desde la base de datos.
  */
-export const FormularioProducto = ({ productoEditar, onGuardar, onCancelar }) => {
-  const [form, setForm] = useState(ESTADO_INICIAL);
+export const FormularioProducto = ({
+  productoEditar,
+  categorias,
+  onGuardar,
+  onCancelar
+}) => {
+  const [form, setForm] = useState({
+    nombre: '',
+    categoria_id: '',
+    precio: '',
+    stock: '0'
+  });
   const [error, setError] = useState('');
   const [enviando, setEnviando] = useState(false);
 
@@ -28,15 +26,20 @@ export const FormularioProducto = ({ productoEditar, onGuardar, onCancelar }) =>
     if (productoEditar) {
       setForm({
         nombre: productoEditar.nombre,
-        categoria: productoEditar.categoria,
+        categoria_id: String(productoEditar.categoria_id),
         precio: String(productoEditar.precio),
         stock: String(productoEditar.stock)
       });
     } else {
-      setForm(ESTADO_INICIAL);
+      setForm({
+        nombre: '',
+        categoria_id: categorias.length > 0 ? String(categorias[0].id) : '',
+        precio: '',
+        stock: '0'
+      });
     }
     setError('');
-  }, [productoEditar]);
+  }, [productoEditar, categorias]);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -48,11 +51,17 @@ export const FormularioProducto = ({ productoEditar, onGuardar, onCancelar }) =>
     setError('');
 
     const nombre = form.nombre.trim();
+    const categoria_id = Number(form.categoria_id);
     const precio = Number(form.precio);
     const stock = Number(form.stock);
 
     if (!nombre) {
       setError('El nombre del producto es obligatorio.');
+      return;
+    }
+
+    if (!categoria_id) {
+      setError('Debés seleccionar una categoría.');
       return;
     }
 
@@ -70,7 +79,7 @@ export const FormularioProducto = ({ productoEditar, onGuardar, onCancelar }) =>
       setEnviando(true);
       await onGuardar({
         nombre,
-        categoria: form.categoria,
+        categoria_id,
         precio,
         stock
       });
@@ -97,94 +106,110 @@ export const FormularioProducto = ({ productoEditar, onGuardar, onCancelar }) =>
         </div>
 
         <div className="modal-body">
-          {error && <div className="alert alert-error">{error}</div>}
-
-          <form className="form" onSubmit={handleSubmit} noValidate>
-            <div className="form-group">
-              <label htmlFor="nombre">Nombre del producto</label>
-              <input
-                id="nombre"
-                name="nombre"
-                type="text"
-                className="form-control"
-                placeholder="Ej: Alfajor Triple Chocolate"
-                maxLength={200}
-                value={form.nombre}
-                onChange={handleChange}
-                autoFocus
-                required
-              />
+          {categorias.length === 0 ? (
+            <div className="alert alert-warning">
+              No tenés categorías cargadas todavía.{' '}
+              <Link to="/categorias" onClick={onCancelar}>
+                Creá una categoría primero
+              </Link>{' '}
+              para poder asociar productos.
             </div>
+          ) : (
+            <>
+              {error && <div className="alert alert-error">{error}</div>}
 
-            <div className="form-group">
-              <label htmlFor="categoria">Categoría</label>
-              <select
-                id="categoria"
-                name="categoria"
-                className="form-control"
-                value={form.categoria}
-                onChange={handleChange}
-              >
-                {CATEGORIAS.map((cat) => (
-                  <option key={cat.value} value={cat.value}>
-                    {cat.label}
-                  </option>
-                ))}
-              </select>
-            </div>
+              <form className="form" onSubmit={handleSubmit} noValidate>
+                <div className="form-group">
+                  <label htmlFor="nombre">Nombre del producto</label>
+                  <input
+                    id="nombre"
+                    name="nombre"
+                    type="text"
+                    className="form-control"
+                    placeholder="Ej: Alfajor Triple Chocolate"
+                    maxLength={200}
+                    value={form.nombre}
+                    onChange={handleChange}
+                    autoFocus
+                    required
+                  />
+                </div>
 
-            <div className="form-row">
-              <div className="form-group">
-                <label htmlFor="precio">Precio ($)</label>
-                <input
-                  id="precio"
-                  name="precio"
-                  type="number"
-                  step="0.01"
-                  min="0"
-                  className="form-control"
-                  placeholder="0.00"
-                  value={form.precio}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
+                <div className="form-group">
+                  <label htmlFor="categoria_id">Categoría</label>
+                  <select
+                    id="categoria_id"
+                    name="categoria_id"
+                    className="form-control"
+                    value={form.categoria_id}
+                    onChange={handleChange}
+                    required
+                  >
+                    <option value="" disabled>
+                      Seleccioná una categoría...
+                    </option>
+                    {categorias.map((cat) => (
+                      <option key={cat.id} value={cat.id}>
+                        {cat.nombre}
+                      </option>
+                    ))}
+                  </select>
+                </div>
 
-              <div className="form-group">
-                <label htmlFor="stock">Stock (unidades)</label>
-                <input
-                  id="stock"
-                  name="stock"
-                  type="number"
-                  step="1"
-                  min="0"
-                  className="form-control"
-                  placeholder="0"
-                  value={form.stock}
-                  onChange={handleChange}
-                  required
-                />
-              </div>
-            </div>
+                <div className="form-row">
+                  <div className="form-group">
+                    <label htmlFor="precio">Precio ($)</label>
+                    <input
+                      id="precio"
+                      name="precio"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      className="form-control"
+                      placeholder="0.00"
+                      value={form.precio}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
 
-            <div className="modal-actions">
-              <button
-                type="button"
-                className="btn btn-secondary"
-                onClick={onCancelar}
-                disabled={enviando}
-              >
-                Cancelar
-              </button>
-              <button type="submit" className="btn btn-primary" disabled={enviando}>
-                {enviando
-                  ? 'Guardando...'
-                  : esEdicion
-                    ? 'Guardar Cambios'
-                    : 'Crear Producto'}
-              </button>
-            </div>
-          </form>
+                  <div className="form-group">
+                    <label htmlFor="stock">Stock (unidades)</label>
+                    <input
+                      id="stock"
+                      name="stock"
+                      type="number"
+                      step="1"
+                      min="0"
+                      className="form-control"
+                      placeholder="0"
+                      value={form.stock}
+                      onChange={handleChange}
+                      required
+                    />
+                  </div>
+                </div>
+
+                <div className="modal-actions">
+                  <button
+                    type="button"
+                    className="btn btn-secondary"
+                    onClick={onCancelar}
+                    disabled={enviando}
+                  >
+                    Cancelar
+                  </button>
+                  <button type="submit" className="btn btn-primary" disabled={enviando}>
+                    {enviando
+                      ? 'Guardando...'
+                      : esEdicion
+                        ? 'Guardar Cambios'
+                        : 'Crear Producto'}
+                  </button>
+                </div>
+              </form>
+            </>
+          )}
         </div>
       </div>
     </div>

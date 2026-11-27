@@ -1,12 +1,15 @@
 import * as productosModel from '../models/productos.model.js';
+import * as categoriasModel from '../models/categorias.model.js';
 
-const CATEGORIAS_VALIDAS = ['golosinas', 'bebidas', 'galletitas', 'otros'];
+const parsearId = (idParam) => {
+  const id = Number(idParam);
+  return Number.isInteger(id) && id > 0 ? id : null;
+};
 
 /**
- * Valida y normaliza los campos de entrada de un producto.
- * Devuelve { error } si falla alguna regla, o { datos } si es válido.
+ * Valida y normaliza los campos de entrada de un producto en V2.
  */
-const validarProducto = ({ nombre, categoria, precio, stock }) => {
+const validarProducto = ({ nombre, precio, stock, categoria_id }) => {
   const nombreLimpio = typeof nombre === 'string' ? nombre.trim() : '';
   if (!nombreLimpio) {
     return { error: 'El nombre del producto es obligatorio' };
@@ -15,11 +18,9 @@ const validarProducto = ({ nombre, categoria, precio, stock }) => {
     return { error: 'El nombre no puede superar los 200 caracteres' };
   }
 
-  const categoriaFinal = categoria === undefined || categoria === '' ? 'golosinas' : categoria;
-  if (!CATEGORIAS_VALIDAS.includes(categoriaFinal)) {
-    return {
-      error: `Categoría inválida. Valores permitidos: ${CATEGORIAS_VALIDAS.join(', ')}`
-    };
+  const categoriaId = parsearId(categoria_id);
+  if (!categoriaId) {
+    return { error: 'Debe seleccionar una categoría válida' };
   }
 
   const precioNum = Number(precio);
@@ -35,16 +36,11 @@ const validarProducto = ({ nombre, categoria, precio, stock }) => {
   return {
     datos: {
       nombre: nombreLimpio,
-      categoria: categoriaFinal,
       precio: Number(precioNum.toFixed(2)),
-      stock: stockNum
+      stock: stockNum,
+      categoriaId
     }
   };
-};
-
-const parsearId = (idParam) => {
-  const id = Number(idParam);
-  return Number.isInteger(id) && id > 0 ? id : null;
 };
 
 /**
@@ -90,6 +86,12 @@ export const crear = async (req, res, next) => {
       return res.status(400).json({ error });
     }
 
+    // Verificar que la categoría exista y pertenezca al usuario autenticado
+    const categoria = await categoriasModel.obtenerPorId(datos.categoriaId, req.usuario.id);
+    if (!categoria) {
+      return res.status(404).json({ error: 'La categoría seleccionada no existe' });
+    }
+
     const productoCreado = await productosModel.crear({
       ...datos,
       usuarioId: req.usuario.id
@@ -114,6 +116,11 @@ export const actualizar = async (req, res, next) => {
     const { error, datos } = validarProducto(req.body);
     if (error) {
       return res.status(400).json({ error });
+    }
+
+    const categoria = await categoriasModel.obtenerPorId(datos.categoriaId, req.usuario.id);
+    if (!categoria) {
+      return res.status(404).json({ error: 'La categoría seleccionada no existe' });
     }
 
     const productoActualizado = await productosModel.actualizar(id, req.usuario.id, datos);
@@ -144,6 +151,11 @@ export const eliminar = async (req, res, next) => {
 
     return res.status(204).send();
   } catch (error) {
+    if (error.code === 'ER_ROW_IS_REFERENCED_2') {
+      return res.status(409).json({
+        error: 'No se puede eliminar el producto porque forma parte de facturas emitidas'
+      });
+    }
     return next(error);
   }
 };

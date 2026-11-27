@@ -4,6 +4,9 @@ import { Layout } from './components/Layout';
 import { Login } from './pages/Login';
 import { Registro } from './pages/Registro';
 import { Productos } from './pages/Productos';
+import { Categorias } from './pages/Categorias';
+import { Ventas } from './pages/Ventas';
+import { HistorialVentas } from './pages/HistorialVentas';
 
 export const App = () => {
   return (
@@ -16,6 +19,9 @@ export const App = () => {
       <Route element={<RutaProtegida />}>
         <Route element={<Layout />}>
           <Route path="/productos" element={<Productos />} />
+          <Route path="/categorias" element={<Categorias />} />
+          <Route path="/ventas" element={<Ventas />} />
+          <Route path="/historial-ventas" element={<HistorialVentas />} />
         </Route>
       </Route>
 

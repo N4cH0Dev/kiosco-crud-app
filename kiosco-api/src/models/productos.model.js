@@ -2,14 +2,16 @@ import pool from '../config/db.js';
 
 /**
  * Capa de acceso a datos (Model) para la tabla productos.
- * Cada operación está acotada por usuario_id para garantizar aislamiento de datos.
+ * Incluye JOIN con categorias para devolver categoria_nombre junto a categoria_id.
  */
 export const listarPorUsuario = async (usuarioId) => {
   const [filas] = await pool.query(
-    `SELECT id, nombre, categoria, precio, stock, usuario_id, creado_en
-     FROM productos
-     WHERE usuario_id = ?
-     ORDER BY creado_en DESC, id DESC`,
+    `SELECT p.id, p.nombre, p.precio, p.stock, p.categoria_id,
+            c.nombre AS categoria_nombre, p.usuario_id, p.creado_en
+     FROM productos p
+     INNER JOIN categorias c ON p.categoria_id = c.id
+     WHERE p.usuario_id = ?
+     ORDER BY p.creado_en DESC, p.id DESC`,
     [usuarioId]
   );
   return filas;
@@ -17,30 +19,32 @@ export const listarPorUsuario = async (usuarioId) => {
 
 export const obtenerPorId = async (id, usuarioId) => {
   const [filas] = await pool.query(
-    `SELECT id, nombre, categoria, precio, stock, usuario_id, creado_en
-     FROM productos
-     WHERE id = ? AND usuario_id = ?`,
+    `SELECT p.id, p.nombre, p.precio, p.stock, p.categoria_id,
+            c.nombre AS categoria_nombre, p.usuario_id, p.creado_en
+     FROM productos p
+     INNER JOIN categorias c ON p.categoria_id = c.id
+     WHERE p.id = ? AND p.usuario_id = ?`,
     [id, usuarioId]
   );
   return filas[0] || null;
 };
 
-export const crear = async ({ nombre, categoria, precio, stock, usuarioId }) => {
+export const crear = async ({ nombre, precio, stock, categoriaId, usuarioId }) => {
   const [resultado] = await pool.query(
-    `INSERT INTO productos (nombre, categoria, precio, stock, usuario_id)
+    `INSERT INTO productos (nombre, precio, stock, categoria_id, usuario_id)
      VALUES (?, ?, ?, ?, ?)`,
-    [nombre, categoria, precio, stock, usuarioId]
+    [nombre, precio, stock, categoriaId, usuarioId]
   );
 
   return obtenerPorId(resultado.insertId, usuarioId);
 };
 
-export const actualizar = async (id, usuarioId, { nombre, categoria, precio, stock }) => {
+export const actualizar = async (id, usuarioId, { nombre, precio, stock, categoriaId }) => {
   const [resultado] = await pool.query(
     `UPDATE productos
-     SET nombre = ?, categoria = ?, precio = ?, stock = ?
+     SET nombre = ?, precio = ?, stock = ?, categoria_id = ?
      WHERE id = ? AND usuario_id = ?`,
-    [nombre, categoria, precio, stock, id, usuarioId]
+    [nombre, precio, stock, categoriaId, id, usuarioId]
   );
 
   if (resultado.affectedRows === 0) {

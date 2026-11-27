@@ -1,5 +1,5 @@
 /* ==========================================================================
-   Estilos globales - Gestión de Kiosco (CSS nativo moderno y responsivo)
+   Estilos globales V2 - Gestión de Kiosco y Ventas (CSS nativo responsivo)
    ========================================================================== */
 
 :root {
@@ -54,7 +54,7 @@ a:hover {
 }
 
 /* ==========================================================================
-   Layout principal (Header + Contenido)
+   Layout principal (Header, Navegación y Contenido)
    ========================================================================== */
 
 .layout {
@@ -73,9 +73,9 @@ a:hover {
 }
 
 .layout-header-inner {
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
-  padding: 0.9rem 1.25rem;
+  padding: 0.85rem 1.25rem;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -100,40 +100,68 @@ a:hover {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  flex-shrink: 0;
 }
 
 .brand-title {
   margin: 0;
-  font-size: 1.15rem;
+  font-size: 1.1rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
 .brand-subtitle {
   margin: 0;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   color: var(--text-muted);
+}
+
+.main-nav {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+}
+
+.nav-link {
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-sm);
+  font-size: 0.88rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+  transition: background-color 0.15s ease, color 0.15s ease;
+}
+
+.nav-link:hover {
+  background-color: var(--bg-subtle);
+  color: var(--text-primary);
+  text-decoration: none;
+}
+
+.nav-link-active {
+  background-color: var(--primary-soft);
+  color: var(--primary);
 }
 
 .user-menu {
   display: flex;
   align-items: center;
-  gap: 0.85rem;
+  gap: 0.65rem;
   flex-wrap: wrap;
 }
 
 .user-email {
-  font-size: 0.9rem;
+  font-size: 0.85rem;
   color: var(--text-secondary);
   background-color: var(--bg-subtle);
-  padding: 0.35rem 0.75rem;
+  padding: 0.32rem 0.75rem;
   border-radius: 999px;
 }
 
 .layout-main {
   flex: 1;
   width: 100%;
-  max-width: 1120px;
+  max-width: 1180px;
   margin: 0 auto;
   padding: 1.75rem 1.25rem 3rem;
 }
@@ -154,11 +182,16 @@ a:hover {
   font-weight: 600;
   font-family: inherit;
   cursor: pointer;
+  text-decoration: none;
   transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
 }
 
+.btn:hover {
+  text-decoration: none;
+}
+
 .btn:disabled {
-  opacity: 0.6;
+  opacity: 0.55;
   cursor: not-allowed;
 }
 
@@ -179,15 +212,6 @@ a:hover {
 
 .btn-secondary:hover:not(:disabled) {
   background-color: var(--bg-subtle);
-}
-
-.btn-danger {
-  background-color: var(--danger);
-  color: #ffffff;
-}
-
-.btn-danger:hover:not(:disabled) {
-  background-color: var(--danger-hover);
 }
 
 .btn-danger-outline {
@@ -291,10 +315,10 @@ a:hover {
 
 .form-control {
   width: 100%;
-  padding: 0.6rem 0.75rem;
+  padding: 0.58rem 0.75rem;
   border: 1px solid var(--border-color);
   border-radius: var(--radius-sm);
-  font-size: 0.95rem;
+  font-size: 0.94rem;
   font-family: inherit;
   color: var(--text-primary);
   background-color: var(--bg-surface);
@@ -321,8 +345,14 @@ a:hover {
   border-color: #fecaca;
 }
 
+.alert-warning {
+  background-color: var(--warning-soft);
+  color: #92400e;
+  border-color: #fde68a;
+}
+
 /* ==========================================================================
-   Dashboard de Productos
+   Encabezados, KPIs y Tablas
    ========================================================================== */
 
 .page-header {
@@ -353,6 +383,10 @@ a:hover {
   margin-bottom: 1.5rem;
 }
 
+.stats-grid-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+
 .stat-card {
   background-color: var(--bg-surface);
   border: 1px solid var(--border-color);
@@ -363,7 +397,7 @@ a:hover {
 
 .stat-label {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.8rem;
   font-weight: 600;
   color: var(--text-muted);
   text-transform: uppercase;
@@ -373,7 +407,7 @@ a:hover {
 .stat-value {
   display: block;
   margin-top: 0.3rem;
-  font-size: 1.55rem;
+  font-size: 1.5rem;
   font-weight: 700;
   color: var(--text-primary);
 }
@@ -395,12 +429,8 @@ a:hover {
 }
 
 .toolbar-filter {
-  width: 200px;
+  width: 220px;
 }
-
-/* ==========================================================================
-   Tabla de Productos y Badges
-   ========================================================================== */
 
 .card {
   background-color: var(--bg-surface);
@@ -472,27 +502,11 @@ a:hover {
   border-radius: 999px;
   font-size: 0.78rem;
   font-weight: 600;
-  text-transform: capitalize;
 }
 
-.badge-golosinas {
-  background-color: #fce7f3;
-  color: #be185d;
-}
-
-.badge-bebidas {
-  background-color: #e0f2fe;
-  color: #0369a1;
-}
-
-.badge-galletitas {
-  background-color: #fef3c7;
-  color: #b45309;
-}
-
-.badge-otros {
-  background-color: var(--bg-subtle);
-  color: var(--text-secondary);
+.badge-categoria {
+  background-color: var(--primary-soft);
+  color: var(--primary);
 }
 
 .stock-pill {
@@ -521,7 +535,7 @@ a:hover {
 
 .empty-state {
   text-align: center;
-  padding: 3rem 1.5rem;
+  padding: 2.75rem 1.5rem;
   color: var(--text-muted);
 }
 
@@ -532,12 +546,204 @@ a:hover {
 }
 
 .empty-state p {
-  margin: 0 0 1.2rem;
+  margin: 0 0 1.1rem;
   font-size: 0.92rem;
 }
 
 /* ==========================================================================
-   Modal de FormularioProducto
+   Punto de Venta (POS) y Ticket de Factura
+   ========================================================================== */
+
+.pos-grid {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.pos-panel-header {
+  padding: 1rem 1.2rem;
+  border-bottom: 1px solid var(--border-color);
+  background-color: #f8fafc;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.pos-panel-header h3 {
+  margin: 0;
+  font-size: 1.05rem;
+}
+
+.pos-products-list {
+  max-height: 540px;
+  overflow-y: auto;
+}
+
+.pos-product-item {
+  padding: 0.9rem 1.2rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.pos-product-item:last-child {
+  border-bottom: none;
+}
+
+.pos-product-info {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.pos-product-meta {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.pos-stock-label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+
+.pos-product-actions {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  flex-shrink: 0;
+}
+
+.pos-cart-items {
+  max-height: 400px;
+  overflow-y: auto;
+}
+
+.pos-cart-row {
+  padding: 0.85rem 1.2rem;
+  border-bottom: 1px solid var(--border-color);
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+}
+
+.pos-cart-row:last-child {
+  border-bottom: none;
+}
+
+.pos-cart-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+
+.pos-unit-price {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.pos-qty-controls {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.pos-qty-input {
+  width: 68px;
+  text-align: center;
+  padding: 0.32rem 0.4rem;
+}
+
+.pos-cart-subtotal {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pos-cart-footer {
+  padding: 1.1rem 1.2rem;
+  border-top: 1px solid var(--border-color);
+  background-color: #f8fafc;
+  display: flex;
+  flex-direction: column;
+  gap: 0.9rem;
+}
+
+.pos-total-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 1.12rem;
+}
+
+.pos-total-row strong {
+  font-size: 1.35rem;
+  color: var(--primary);
+}
+
+.ticket-card {
+  background-color: var(--bg-surface);
+  border: 2px solid var(--success);
+  border-radius: var(--radius-md);
+  box-shadow: var(--shadow-md);
+  margin-bottom: 1.5rem;
+  overflow: hidden;
+}
+
+.ticket-header {
+  padding: 1rem 1.25rem;
+  background-color: var(--success-soft);
+  border-bottom: 1px solid #a7f3d0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.ticket-header h3 {
+  margin: 0.25rem 0 0;
+  font-size: 1.2rem;
+}
+
+.ticket-badge {
+  display: inline-block;
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--success);
+}
+
+.ticket-date {
+  margin: 0.15rem 0 0;
+  font-size: 0.84rem;
+  color: var(--text-secondary);
+}
+
+.ticket-total {
+  padding: 0.95rem 1.25rem;
+  background-color: #f8fafc;
+  border-top: 1px solid var(--border-color);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 1.05rem;
+}
+
+.ticket-total strong {
+  font-size: 1.25rem;
+  color: var(--text-primary);
+}
+
+/* ==========================================================================
+   Modales
    ========================================================================== */
 
 .modal-backdrop {
@@ -558,6 +764,14 @@ a:hover {
   border-radius: var(--radius-lg);
   box-shadow: var(--shadow-lg);
   overflow: hidden;
+}
+
+.modal-dialog-sm {
+  max-width: 420px;
+}
+
+.modal-dialog-lg {
+  max-width: 640px;
 }
 
 .modal-header {
@@ -604,8 +818,15 @@ a:hover {
    Responsividad
    ========================================================================== */
 
+@media (max-width: 900px) {
+  .pos-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
 @media (max-width: 720px) {
-  .stats-grid {
+  .stats-grid,
+  .stats-grid-2 {
     grid-template-columns: 1fr;
   }
 
