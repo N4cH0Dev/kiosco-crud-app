@@ -9,7 +9,10 @@ const parsearId = (idParam) => {
 /**
  * Valida y normaliza los campos de entrada de un producto en V2.
  */
-const validarProducto = ({ nombre, precio, stock, categoria_id }) => {
+const validarProducto = (
+  { nombre, precio, stock, stock_minimo, categoria_id },
+  { esCreacion = false } = {}
+) => {
   const nombreLimpio = typeof nombre === 'string' ? nombre.trim() : '';
   if (!nombreLimpio) {
     return { error: 'El nombre del producto es obligatorio' };
@@ -33,11 +36,32 @@ const validarProducto = ({ nombre, precio, stock, categoria_id }) => {
     return { error: 'El stock debe ser un número entero mayor o igual a 0' };
   }
 
+  let stockMinimo;
+  if (esCreacion && (stock_minimo === undefined || stock_minimo === '')) {
+    stockMinimo = 5;
+  } else if (!esCreacion && stock_minimo === undefined) {
+    stockMinimo = undefined;
+  } else {
+    if (
+      stock_minimo === null ||
+      typeof stock_minimo === 'boolean' ||
+      (typeof stock_minimo === 'string' && stock_minimo.trim() === '')
+    ) {
+      return { error: 'El stock mínimo debe ser un número entero mayor o igual a 0' };
+    }
+    const stockMinimoNum = Number(stock_minimo);
+    if (!Number.isInteger(stockMinimoNum) || stockMinimoNum < 0) {
+      return { error: 'El stock mínimo debe ser un número entero mayor o igual a 0' };
+    }
+    stockMinimo = stockMinimoNum;
+  }
+
   return {
     datos: {
       nombre: nombreLimpio,
       precio: Number(precioNum.toFixed(2)),
       stock: stockNum,
+      stockMinimo,
       categoriaId
     }
   };
@@ -50,6 +74,18 @@ export const listar = async (req, res, next) => {
   try {
     const productos = await productosModel.listarPorUsuario(req.usuario.id);
     return res.status(200).json(productos);
+  } catch (error) {
+    return next(error);
+  }
+};
+
+/**
+ * GET /api/productos/alertas
+ */
+export const listarAlertas = async (req, res, next) => {
+  try {
+    const alertas = await productosModel.listarAlertasPorUsuario(req.usuario.id);
+    return res.status(200).json(alertas);
   } catch (error) {
     return next(error);
   }
@@ -81,7 +117,7 @@ export const obtenerPorId = async (req, res, next) => {
  */
 export const crear = async (req, res, next) => {
   try {
-    const { error, datos } = validarProducto(req.body);
+    const { error, datos } = validarProducto(req.body, { esCreacion: true });
     if (error) {
       return res.status(400).json({ error });
     }

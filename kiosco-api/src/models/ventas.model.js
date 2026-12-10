@@ -20,12 +20,13 @@ export const crearVenta = async ({ usuarioId, items }) => {
     }
 
     const itemsProcesados = [];
+    const alertasStock = [];
     let totalVenta = 0;
 
     // 1. Verificar existencia y stock suficiente bloqueando las filas (FOR UPDATE)
     for (const [productoId, cantidad] of cantidadesPorProducto.entries()) {
       const [filas] = await conn.query(
-        `SELECT id, nombre, precio, stock
+        `SELECT id, nombre, precio, stock, stock_minimo
          FROM productos
          WHERE id = ? AND usuario_id = ?
          FOR UPDATE`,
@@ -58,6 +59,18 @@ export const crearVenta = async ({ usuarioId, items }) => {
         precio_unitario: precioUnitario,
         subtotal
       });
+
+      const stockRestante = Number(producto.stock) - cantidad;
+      const stockMinimo = Number(producto.stock_minimo);
+      if (stockRestante <= stockMinimo) {
+        alertasStock.push({
+          producto_id: producto.id,
+          producto_nombre: producto.nombre,
+          stock_restante: stockRestante,
+          stock_minimo: stockMinimo,
+          nivel: stockRestante === 0 ? 'sin_stock' : 'bajo'
+        });
+      }
     }
 
     // 2. Insertar cabecera de factura
@@ -94,7 +107,8 @@ export const crearVenta = async ({ usuarioId, items }) => {
 
     return {
       ...cabeceraRows[0],
-      items: itemsProcesados
+      items: itemsProcesados,
+      alertas_stock: alertasStock
     };
   } catch (error) {
     await conn.rollback();

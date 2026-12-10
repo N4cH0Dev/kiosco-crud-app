@@ -30,6 +30,7 @@ CREATE TABLE IF NOT EXISTS productos (
   nombre VARCHAR(200) NOT NULL,
   precio DECIMAL(10,2) NOT NULL,
   stock INT NOT NULL DEFAULT 0,
+  stock_minimo INT NOT NULL DEFAULT 5,
   categoria_id INT NOT NULL,
   usuario_id INT NOT NULL,
   creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,

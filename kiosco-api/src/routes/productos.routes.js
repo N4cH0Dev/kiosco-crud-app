@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { requiereAutenticacion } from '../middlewares/requiereAutenticacion.js';
 import {
   listar,
+  listarAlertas,
   obtenerPorId,
   crear,
   actualizar,
@@ -14,6 +15,7 @@ const router = Router();
 router.use(requiereAutenticacion);
 
 router.get('/', listar);
+router.get('/alertas', listarAlertas);
 router.get('/:id', obtenerPorId);
 router.post('/', crear);
 router.put('/:id', actualizar);
